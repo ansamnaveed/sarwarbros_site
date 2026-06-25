@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Admin editor for Sarwar Bros. IT Services website content.">
+    <title>Sarwar Bros. Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/defaultData.js"></script>
+    <script defer src="js/firebaseService.js"></script>
+    <script defer src="js/admin.js"></script>
+  </head>
+  <body class="admin-body">
+    <div id="adminApp" v-cloak>
+      <header class="admin-header">
+        <a href="index.html" class="brand-mark">
+          <img :src="site.brand.logo" :alt="site.brand.name + ' logo'">
+          <span>
+            <strong>{{ site.brand.shortName }}</strong>
+            <small>Admin</small>
+          </span>
+        </a>
+        <div class="admin-actions">
+          <span class="status-dot" :class="{ live: configured }">{{ configured ? 'Firebase ready' : 'Config needed' }}</span>
+          <button class="button compact" type="button" v-if="user" @click="logout">
+            <i data-lucide="log-out"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="admin-main">
+        <section class="admin-panel" v-if="!user">
+          <p class="eyebrow">Admin Login</p>
+          <h1>Manage live website content.</h1>
+          <p class="admin-muted">Enable Firebase Email/Password Auth, add your Firebase config in <strong>js/firebase-config.js</strong>, then sign in here to edit the Firestore content document.</p>
+
+          <form class="admin-form" @submit.prevent="login">
+            <label>
+              <span>Email</span>
+              <input v-model.trim="loginForm.email" type="email" required>
+            </label>
+            <label>
+              <span>Password</span>
+              <input v-model="loginForm.password" type="password" required>
+            </label>
+            <button class="button primary full" type="submit" :disabled="busy">
+              <i data-lucide="log-in"></i>
+              <span>{{ busy ? 'Signing in...' : 'Sign In' }}</span>
+            </button>
+          </form>
+          <p class="form-note" v-if="message">{{ message }}</p>
+        </section>
+
+        <template v-else>
+          <section class="admin-panel">
+            <div class="admin-panel-heading">
+              <div>
+                <p class="eyebrow">Content Studio</p>
+                <h1>Website data</h1>
+              </div>
+              <div class="admin-button-row">
+                <button class="button compact" type="button" @click="formatJson">
+                  <i data-lucide="braces"></i>
+                  <span>Format</span>
+                </button>
+                <button class="button compact" type="button" @click="loadDefaults">
+                  <i data-lucide="refresh-cw"></i>
+                  <span>Defaults</span>
+                </button>
+                <button class="button compact" type="button" @click="downloadJson">
+                  <i data-lucide="download"></i>
+                  <span>Export</span>
+                </button>
+                <button class="button primary compact" type="button" @click="save" :disabled="busy">
+                  <i data-lucide="save"></i>
+                  <span>{{ busy ? 'Saving...' : 'Save' }}</span>
+                </button>
+              </div>
+            </div>
+            <textarea class="json-editor" v-model="draftJson" spellcheck="false"></textarea>
+            <p class="form-note" v-if="message">{{ message }}</p>
+          </section>
+
+          <section class="admin-grid">
+            <article class="admin-panel small">
+              <p class="eyebrow">Contact Messages</p>
+              <div class="inbox-list">
+                <div class="inbox-item" v-for="item in contactMessages" :key="item.id">
+                  <strong>{{ item.name || 'Unknown' }}</strong>
+                  <span>{{ item.phone }} - {{ item.service }}</span>
+                  <p>{{ item.message }}</p>
+                </div>
+                <p class="empty-state" v-if="!contactMessages.length">No messages yet.</p>
+              </div>
+            </article>
+
+            <article class="admin-panel small">
+              <p class="eyebrow">Job Applications</p>
+              <div class="inbox-list">
+                <div class="inbox-item" v-for="item in jobApplications" :key="item.id">
+                  <strong>{{ item.name || 'Unknown' }}</strong>
+                  <span>{{ item.phone }} - {{ item.jobTitle }}</span>
+                  <p>{{ item.experience }}</p>
+                </div>
+                <p class="empty-state" v-if="!jobApplications.length">No applications yet.</p>
+              </div>
+            </article>
+
+            <article class="admin-panel small">
+              <p class="eyebrow">Course Enrollments</p>
+              <div class="inbox-list">
+                <div class="inbox-item" v-for="item in courseEnrollments" :key="item.id">
+                  <strong>{{ item.name || 'Unknown' }}</strong>
+                  <span>{{ item.phone }}</span>
+                  <p>{{ item.course }}</p>
+                </div>
+                <p class="empty-state" v-if="!courseEnrollments.length">No enrollments yet.</p>
+              </div>
+            </article>
+          </section>
+        </template>
+      </main>
+    </div>
+  </body>
+</html>

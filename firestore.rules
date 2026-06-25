@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid in ['xMG1anbpaZUTlZPHSWHSvthnC192'];
+    }
+
+    match /site/public {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /contactMessages/{messageId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /jobApplications/{applicationId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /courseEnrollments/{enrollmentId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sarwar Bros. IT Services - government services, online applications, printing, documentation, software solutions, courses, and digital consultancy.">
+    <title>Sarwar Bros. IT Services</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/defaultData.js"></script>
+    <script defer src="js/firebaseService.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <div id="app" v-cloak>
+      <header class="site-header" :class="{ 'menu-open': isMenuOpen }">
+        <a href="#home" class="brand-mark" aria-label="Sarwar Bros. IT Services home" @click="closeMenu">
+          <img :src="site.brand.logo" :alt="site.brand.name + ' logo'">
+          <span>
+            <strong>{{ site.brand.shortName }}</strong>
+            <small>IT Services</small>
+          </span>
+        </a>
+
+        <button class="icon-button menu-button" type="button" aria-label="Toggle menu" @click="toggleMenu">
+          <i :data-lucide="isMenuOpen ? 'x' : 'menu'"></i>
+        </button>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a v-for="item in navItems" :key="item.href" :href="item.href" @click="closeMenu">{{ item.label }}</a>
+        </nav>
+
+        <a class="header-action" :href="phoneHref(site.brand.phones[0])">
+          <i data-lucide="phone-call"></i>
+          <span>Call Now</span>
+        </a>
+      </header>
+
+      <main id="home">
+        <section class="hero-section section-band">
+          <div class="hero-copy reveal">
+            <p class="eyebrow">{{ site.hero.kicker }}</p>
+            <h1>{{ site.brand.name }}</h1>
+            <p class="subtitle">{{ site.brand.subtitle }}</p>
+            <p class="hero-text">{{ site.hero.description }}</p>
+            <div class="hero-actions">
+              <a class="button primary" :href="site.hero.primaryCta.href">
+                <span>{{ site.hero.primaryCta.label }}</span>
+                <i data-lucide="arrow-right"></i>
+              </a>
+              <a class="button secondary" :href="site.hero.secondaryCta.href">
+                <i data-lucide="message-circle"></i>
+                <span>{{ site.hero.secondaryCta.label }}</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual reveal">
+            <div class="logo-stage">
+              <img :src="site.brand.logo" :alt="site.brand.name + ' logo'">
+            </div>
+            <div class="service-ticker" aria-label="Featured services">
+              <span v-for="group in site.serviceGroups.slice(0, 4)" :key="group.id">{{ group.title }}</span>
+            </div>
+          </div>
+
+          <div class="hero-stats reveal">
+            <div class="stat-tile" v-for="stat in site.hero.stats" :key="stat.label">
+              <strong>{{ stat.value }}</strong>
+              <span>{{ stat.label }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="announcement-strip" aria-label="Announcements">
+          <div class="marquee-track">
+            <span v-for="announcement in doubledAnnouncements" :key="announcement.key">{{ announcement.text }}</span>
+          </div>
+        </section>
+
+        <section id="about" class="content-section about-section">
+          <div class="section-heading reveal">
+            <p class="eyebrow">About Us</p>
+            <h2>{{ site.about.title }}</h2>
+          </div>
+          <div class="about-grid">
+            <div class="about-copy reveal">
+              <p>{{ site.about.body }}</p>
+              <div class="owner-row">
+                <i data-lucide="badge-check"></i>
+                <span>Owner: <strong>{{ site.brand.owner }}</strong></span>
+              </div>
+            </div>
+            <div class="highlight-list reveal">
+              <div class="highlight-item" v-for="highlight in site.about.highlights" :key="highlight">
+                <i data-lucide="check-circle-2"></i>
+                <span>{{ highlight }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="services" class="content-section services-section section-band">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Our Services</p>
+            <h2>Everything essential, organized in one place.</h2>
+          </div>
+
+          <div class="service-layout">
+            <div class="service-tabs reveal" role="tablist" aria-label="Service categories">
+              <button
+                v-for="group in site.serviceGroups"
+                :key="group.id"
+                class="tab-button"
+                :class="{ active: activeServiceId === group.id }"
+                type="button"
+                @click="activeServiceId = group.id"
+              >
+                <i :data-lucide="group.icon"></i>
+                <span>{{ group.title }}</span>
+              </button>
+            </div>
+
+            <article class="service-detail reveal" v-if="activeService">
+              <div class="service-title-row">
+                <div class="service-icon">
+                  <i :data-lucide="activeService.icon"></i>
+                </div>
+                <div>
+                  <h3>{{ activeService.title }}</h3>
+                  <p>{{ activeService.summary }}</p>
+                </div>
+              </div>
+              <div class="service-items">
+                <div class="service-item" v-for="item in activeService.items" :key="item">
+                  <i data-lucide="circle-check"></i>
+                  <span>{{ item }}</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="technology" class="content-section">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Software Solutions</p>
+            <h2>Digital systems for local businesses and growing teams.</h2>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card reveal" v-for="item in site.software" :key="item.title">
+              <div class="feature-icon">
+                <i :data-lucide="item.icon"></i>
+              </div>
+              <h3>{{ item.title }}</h3>
+              <p>{{ item.summary }}</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="jobs" class="content-section jobs-section section-band">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Job Portal</p>
+            <h2>Open roles and application support.</h2>
+          </div>
+
+          <div class="filters reveal" role="list" aria-label="Job filters">
+            <button type="button" :class="{ active: jobFilter === 'all' }" @click="jobFilter = 'all'">All</button>
+            <button type="button" :class="{ active: jobFilter === 'open' }" @click="jobFilter = 'open'">Open</button>
+            <button type="button" :class="{ active: jobFilter === 'closed' }" @click="jobFilter = 'closed'">Closed</button>
+          </div>
+
+          <div class="card-grid">
+            <article class="job-card reveal" v-for="job in filteredJobs" :key="job.id">
+              <div class="job-image" v-if="jobImageUrl(job)">
+                <img :src="jobImageUrl(job)" :alt="job.title + ' advertisement'" loading="lazy" @error="hideBrokenImage">
+              </div>
+              <div class="card-topline">
+                <span :class="['status-pill', job.isOpen ? 'open' : 'closed']">
+                  {{ job.isOpen ? 'Open' : 'Closed' }}
+                </span>
+                <span class="deadline-pill" v-if="job.last_date">
+                  <i data-lucide="calendar-clock"></i>
+                  Last date: {{ job.last_date }}
+                </span>
+              </div>
+              <h3>{{ job.title }}</h3>
+              <div class="job-meta">
+                <span><i data-lucide="map-pin"></i>{{ job.location }}</span>
+              </div>
+              <div class="job-description rich-text" dir="auto" v-html="jobDescription(job)"></div>
+              <div class="tag-row" v-if="job.tags && job.tags.length">
+                <span v-for="tag in job.tags" :key="tag">{{ tag }}</span>
+              </div>
+              <div class="card-footer">
+                <span><i data-lucide="external-link"></i>{{ job.website_url || job.websiteUrl || 'Apply link pending' }}</span>
+                <a class="button compact" v-if="canApply(job)" :href="jobApplyUrl(job)" target="_blank" rel="noreferrer">
+                  <i data-lucide="send"></i>
+                  <span>Apply</span>
+                </a>
+                <button class="button compact" v-else type="button" disabled>
+                  <i data-lucide="send"></i>
+                  <span>Apply</span>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="courses" class="content-section">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Courses</p>
+            <h2>Practical training for students and professionals.</h2>
+          </div>
+
+          <div class="course-layout">
+            <div class="course-list">
+              <article class="course-card reveal" v-for="course in site.courses" :key="course.id">
+                <div class="card-topline">
+                  <span>{{ course.duration }}</span>
+                  <span>{{ course.mode }}</span>
+                </div>
+                <h3>{{ course.title }}</h3>
+                <p>{{ course.summary }}</p>
+                <div class="tag-row">
+                  <span v-for="module in course.modules" :key="module">{{ module }}</span>
+                </div>
+                <button class="button compact" type="button" @click="selectCourse(course)">
+                  <i data-lucide="book-open-check"></i>
+                  <span>Enroll</span>
+                </button>
+              </article>
+            </div>
+
+            <form class="lead-panel reveal" @submit.prevent="submitCourseLead">
+              <p class="eyebrow">Course Enrollment</p>
+              <h3>{{ selectedCourse ? selectedCourse.title : 'Choose a course' }}</h3>
+              <label>
+                <span>Name</span>
+                <input v-model.trim="courseForm.name" type="text" required>
+              </label>
+              <label>
+                <span>Phone</span>
+                <input v-model.trim="courseForm.phone" type="tel" required>
+              </label>
+              <label>
+                <span>Course</span>
+                <select v-model="courseForm.course" required>
+                  <option value="" disabled>Select course</option>
+                  <option v-for="course in site.courses" :key="course.id" :value="course.title">{{ course.title }}</option>
+                </select>
+              </label>
+              <button class="button primary full" type="submit" :disabled="isSubmitting">
+                <i data-lucide="send"></i>
+                <span>{{ isSubmitting ? 'Sending...' : 'Send Enrollment' }}</span>
+              </button>
+              <p class="form-note" v-if="courseStatus">{{ courseStatus }}</p>
+            </form>
+          </div>
+        </section>
+
+        <section id="why" class="content-section why-section section-band">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Why Choose Us?</p>
+            <h2>Helpful service, clear guidance, and affordable support.</h2>
+          </div>
+          <div class="reason-grid">
+            <div class="reason-item reveal" v-for="reason in site.reasons" :key="reason">
+              <i data-lucide="sparkles"></i>
+              <span>{{ reason }}</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="contact" class="content-section contact-section">
+          <div class="section-heading reveal">
+            <p class="eyebrow">Contact Us</p>
+            <h2>Visit, call, or send your request.</h2>
+          </div>
+
+          <div class="contact-layout">
+            <div class="contact-info reveal">
+              <p>{{ site.contact.intro }}</p>
+              <a class="contact-line" v-for="phone in site.brand.phones" :key="phone" :href="phoneHref(phone)">
+                <i data-lucide="phone"></i>
+                <span>{{ phone }}</span>
+              </a>
+              <a class="contact-line" :href="whatsappUrl('Salam Sarwar Bros. I need service information.')" target="_blank" rel="noreferrer">
+                <i data-lucide="message-circle"></i>
+                <span>WhatsApp {{ site.brand.whatsapp }}</span>
+              </a>
+              <div class="contact-line">
+                <i data-lucide="map-pin"></i>
+                <span>{{ site.brand.address }}</span>
+              </div>
+              <div class="contact-line">
+                <i data-lucide="clock-3"></i>
+                <span>{{ site.brand.hours }}</span>
+              </div>
+            </div>
+
+            <form class="contact-form reveal" @submit.prevent="submitContact">
+              <label>
+                <span>Name</span>
+                <input v-model.trim="contactForm.name" type="text" required>
+              </label>
+              <label>
+                <span>Phone</span>
+                <input v-model.trim="contactForm.phone" type="tel" required>
+              </label>
+              <label>
+                <span>Service</span>
+                <select v-model="contactForm.service" required>
+                  <option value="" disabled>Select service</option>
+                  <option v-for="service in site.contact.formServices" :key="service" :value="service">{{ service }}</option>
+                </select>
+              </label>
+              <label>
+                <span>Message</span>
+                <textarea v-model.trim="contactForm.message" rows="4" required></textarea>
+              </label>
+              <button class="button primary full" type="submit" :disabled="isSubmitting">
+                <i data-lucide="send"></i>
+                <span>{{ isSubmitting ? 'Sending...' : 'Send Request' }}</span>
+              </button>
+              <p class="form-note" v-if="contactStatus">{{ contactStatus }}</p>
+            </form>
+          </div>
+
+          <div class="map-frame reveal">
+            <iframe
+              title="Sarwar Bros. IT Services location map"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              :src="mapEmbedUrl"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div>
+          <img :src="site.brand.logo" :alt="site.brand.name + ' logo'">
+          <p>{{ site.brand.tagline }}</p>
+        </div>
+        <div class="footer-links">
+          <a href="#about">About</a>
+          <a href="#services">Services</a>
+          <a href="#jobs">Jobs</a>
+          <a href="#courses">Courses</a>
+          <a href="admin.html">Admin</a>
+        </div>
+      </footer>
+
+      <div class="floating-actions" aria-label="Quick contact actions">
+        <a class="float-button" :href="whatsappUrl('Salam Sarwar Bros. I need help with your services.')" target="_blank" rel="noreferrer" aria-label="Open WhatsApp">
+          <i data-lucide="message-circle"></i>
+        </a>
+        <a class="float-button" :href="phoneHref(site.brand.phones[0])" aria-label="Call Sarwar Bros.">
+          <i data-lucide="phone-call"></i>
+        </a>
+      </div>
+
+    </div>
+  </body>
+</html>

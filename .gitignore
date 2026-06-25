@@ -1,0 +1,5 @@
+_site/
+.agents/
+.codex/
+.DS_Store
+Thumbs.db
