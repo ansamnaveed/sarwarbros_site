@@ -14,9 +14,23 @@
       phones: ["+92 307 7534559", "+92 310 6913364"],
       whatsapp: "+923077534559",
       email: "info@sarwarbros.pk",
+      website: "https://sarwar-bros.web.app/",
       hours: "Fast support for public, education, documentation, and IT services",
       mapQuery: "Mughalpura Chowk Opposite Mughal Sweets Jamlera Road Gaggoo",
       logo: "assets/sarwar-bros-logo.png"
+    },
+    googleBusiness: {
+      sourceLabel: "Google Search & Maps",
+      name: "Sarwar Bros. IT Services",
+      rating: "5.0",
+      reviewText: "1 Google review",
+      category: "Computer support and services in Gaggo",
+      locatedIn: "Mughal pura chowk gaggoo",
+      address: "6R7H+H99, Gaggoo Mandi, 61000",
+      phone: "0310 6913364",
+      phoneHref: "+923106913364",
+      profileUrl: "https://www.google.com/search?q=Sarwar+Bros.+IT+Services+Gaggoo",
+      directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=6R7H%2BH99%2C%20Gaggoo%20Mandi%2C%2061000"
     },
     hero: {
       kicker: "Salam everyone!",

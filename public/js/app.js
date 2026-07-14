@@ -58,6 +58,38 @@
         return "https://www.google.com/maps?q=" + encodeURIComponent(this.site.brand.mapQuery) + "&output=embed";
       },
 
+      googleBusiness() {
+        const brand = this.site.brand || {};
+        const data = this.site.googleBusiness || {};
+        const name = data.name || brand.name || "Sarwar Bros. IT Services";
+        const address = data.address || "6R7H+H99, Gaggoo Mandi, 61000";
+        const phone = data.phone || "+92 310 6913364";
+        const reviewCount = Number(data.reviewCount || 1);
+        const currentUrl = window.location.href.split("#")[0];
+
+        return {
+          sourceLabel: data.sourceLabel || "Google Search & Maps",
+          name,
+          rating: data.rating || "5.0",
+          reviewText:
+            data.reviewText ||
+            reviewCount + " Google review" + (reviewCount === 1 ? "" : "s"),
+          category: data.category || "Computer support and services in Gaggo",
+          locatedIn: data.locatedIn || "Mughal pura chowk gaggoo",
+          address,
+          phone,
+          phoneHref: data.phoneHref || phone,
+          logo: data.logo || brand.logo,
+          websiteUrl: data.websiteUrl || brand.website || currentUrl,
+          profileUrl:
+            data.profileUrl ||
+            "https://www.google.com/search?q=" + encodeURIComponent(name + " Gaggoo"),
+          directionsUrl:
+            data.directionsUrl ||
+            "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(address)
+        };
+      },
+
       doubledAnnouncements() {
         const items = this.site.announcements || [];
         return items.concat(items).map((text, index) => ({
